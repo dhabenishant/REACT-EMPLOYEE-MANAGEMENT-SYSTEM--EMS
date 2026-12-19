@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import employeesData from "../data/employees.json";
-import { toast } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 const Employees = () => {
   const [employees, setEmployees] = useState(employeesData);
   const [showModal, setShowModal] = useState(false);
+  const [editId, setEditId] = useState(null);
   const [employee, setEmployee] = useState({
     name: "",
     email: "",
@@ -28,6 +30,16 @@ const Employees = () => {
     });
     setShowModal(true);
   };
+  const openEditModal = (item) => {
+    setEmployee({
+      name: item.name,
+      email: item.email,
+      department: item.department,
+      city: item.city,
+    });
+    setEditId(item.id);
+    setShowModal(true);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -40,17 +52,39 @@ const Employees = () => {
       toast.error("Please fill in all fields.");
       return;
     }
-    const newEmployee = {
-      ...employee,
-      id: Math.max(0, ...employees.map((emp) => emp.id)) + 1,
-    };
-    setEmployees((prev) => [...prev, newEmployee]);
+    const duplicateEmail = employees.some(
+      (item) =>
+        item.email.toLowerCase() === employee.email.toLowerCase() &&
+        item.id !== editId,
+    );
+    if (duplicateEmail) {
+      toast.error("Email already exists. Please use different email.");
+      return;
+    }
+
+    if (editId !== null) {
+      const updatedEmployees = employees.map((item) =>
+        item.id === editId ? { ...item, ...employee } : item,
+      );
+      setEmployees(updatedEmployees);
+      toast.success("Employee updated successfully!");
+      setEditId(null);
+      setShowModal(false);
+      return;
+    } else {
+      const newEmployee = {
+        ...employee,
+        id: Math.max(0, ...employees.map((emp) => emp.id)) + 1,
+      };
+      setEmployees((prev) => [...prev, newEmployee]);
+      toast.success("Employee added successfully!");
+    }
     setShowModal(false);
-    toast.success("Employee added successfully!");
   };
 
   return (
     <div className="card shadow-sm">
+      <ToastContainer position="top-right" autoClose={2000} />
       <div className="card-body p-4">
         <div className="d-flex justify-content-between align-items-center">
           <div>
@@ -71,6 +105,7 @@ const Employees = () => {
                 <th>Email</th>
                 <th>Department</th>
                 <th>City</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -81,6 +116,14 @@ const Employees = () => {
                   <td>{item.email}</td>
                   <td>{item.department}</td>
                   <td>{item.city}</td>
+                  <td>
+                    <button
+                      className="btn btn-sm btn-warning"
+                      onClick={() => openEditModal(item)}
+                    >
+                      Edit
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
