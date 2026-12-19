@@ -82,6 +82,14 @@ const Employees = () => {
     setShowModal(false);
   };
 
+  const handleDelte = (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this employee?",
+    );
+    if (!confirmed) return;
+    setEmployees((prev) => prev.filter((item) => item.id !== id));
+    toast.success("Employee deleted successfully!");
+  };
   return (
     <div className="card shadow-sm">
       <ToastContainer position="top-right" autoClose={2000} />
@@ -118,10 +126,16 @@ const Employees = () => {
                   <td>{item.city}</td>
                   <td>
                     <button
-                      className="btn btn-sm btn-warning"
+                      className="btn btn-sm btn-warning me-2"
                       onClick={() => openEditModal(item)}
                     >
                       Edit
+                    </button>
+                    <button
+                      className="btn btn-sm btn-danger"
+                      onClick={() => handleDelte(item.id)}
+                    >
+                      Delete
                     </button>
                   </td>
                 </tr>
@@ -135,7 +149,9 @@ const Employees = () => {
           <div className="modal-dialog">
             <div className="modal-content">
               <div className="modal-header">
-                <h5 className="modal-title">Add Employee</h5>
+                <h5 className="modal-title">
+                  {editId !== null ? "Edit Employee" : "Add Employee"}
+                </h5>
                 <button
                   type="button"
                   className="btn-close"
@@ -201,7 +217,7 @@ const Employees = () => {
                     />
                   </div>
                   <button type="submit" className="btn btn-primary">
-                    Save Employee
+                    {editId !== null ? "Update Employee" : "Add Employee"}
                   </button>
                   <button
                     type="button"
